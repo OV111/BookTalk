@@ -5,19 +5,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import logo from "@/app/assets/logo.png";
+import logo from "@/app/assets/logo_white_transparent.png";
+import { SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
 
 const navItems = [
   { label: "Library", href: "/library" },
   { label: "Add New", href: "/books/new" },
-  { label: "About", href: "/about" },
+  // { label: "About", href: "/about" },
+  // { label: "Get Started", href: "/get-started" },
 ];
 
 const Navbar = () => {
   const pathname = usePathname();
-
+  console.log(pathname);
   return (
-    <header className="w-full fixed top-0 z-40 bg-warm-subtle border-b border-border">
+    <header
+      style={{ backgroundColor: "#F9F3E9" }}
+      className="w-full fixed top-0 z-40 bg-warm-subtle border-b border-border"
+    >
       <div className="wrapper navbar-height flex justify-between items-center">
         <Link href="/" className="flex items-center gap-2">
           <Image
@@ -52,6 +57,22 @@ const Navbar = () => {
               </Link>
             );
           })}
+          <Show when="signed-out">
+            <SignInButton>
+              <button className="nav-link-base text-muted-foreground cursor-pointer hover:text-foreground">
+                Get Started
+              </button>
+            </SignInButton>
+
+            {/* <SignUpButton>
+                <button className="nav-link-base text-muted-foreground cursor-pointer hover:text-foreground">
+                  Sign up
+                </button>
+              </SignUpButton> */}
+          </Show>
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
         </nav>
       </div>
     </header>

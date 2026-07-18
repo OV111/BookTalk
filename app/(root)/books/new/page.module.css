@@ -1,0 +1,36 @@
+/* Page styles for Add New Book */
+.pageWrapper{
+  display:flex;
+  justify-content:center;
+  padding:3rem 1rem;
+  background: linear-gradient(180deg, #fffaf6, #fff7f0);
+}
+
+.card{
+  width:100%;
+  max-width:920px;
+  background: rgba(255,250,245,0.85);
+  border-radius:14px;
+  padding:2rem;
+  box-shadow: 0 10px 30px rgba(107,74,42,0.06);
+  border:1px solid rgba(107,74,42,0.04);
+}
+
+.header{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:1rem;
+  margin-bottom:1.25rem;
+}
+
+.title{
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #6b4a2a;
+  font-size:1.6rem;
+  margin:0;
+}
+
+.subtitle{color:#8f7a6b; font-size:0.95rem}
+
+.content{display:flex; flex-direction:column; gap:1rem}
