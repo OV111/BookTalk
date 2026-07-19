@@ -1,35 +1,142 @@
 "use client";
 import React, { useRef, useState } from "react";
+import { useUser } from "@clerk/nextjs";
+import { upload } from "@vercel/blob/client";
 import styles from "./UploadForm.module.css";
 import { Upload, Image as ImageIcon } from "lucide-react";
 import { voices } from "@/lib/constants";
+import { toast } from "sonner";
+import { createBook, saveBookSegments } from "@/lib/actions/book.actions";
+import { parsePDFFile, splitIntoSegments } from "@/lib/utils";
+import type { CreateBook } from "@/types/types";
 
 const UploadForm: React.FC = () => {
+  const { user } = useUser();
+
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfName, setPdfName] = useState<string | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [voice, setVoice] = useState("rachel");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
 
   function handlePdfChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files && e.target.files[0];
-    if (file) setPdfName(file.name);
+    if (file) {
+      setPdfFile(file);
+      setPdfName(file.name);
+    }
   }
 
   function handleCoverChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files && e.target.files[0];
     if (file) {
+      setCoverFile(file);
       const url = URL.createObjectURL(file);
       setCoverPreview(url);
     }
   }
 
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!user) {
+      return toast.error("Please login to upload a book");
+    }
+    if (!pdfFile) {
+      return toast.error("Please select a PDF file");
+    }
+    if (!title.trim() || !author.trim()) {
+      return toast.error("Title and author are required");
+    }
+
+    setIsSubmitting(true);
+    const toastId = toast.loading("Reading your PDF...");
+
+    try {
+      // 1. Extract text + cover image client-side before upload
+      const parsed = await parsePDFFile(pdfFile);
+
+      toast.loading("Uploading your book...", { id: toastId });
+
+      const pdfBlob = await upload(pdfFile.name, pdfFile, {
+        access: "public",
+        handleUploadUrl: "/api/upload",
+      });
+
+      let coverBlob: { url: string; pathname: string } | null = null;
+      if (coverFile) {
+        coverBlob = await upload(coverFile.name, coverFile, {
+          access: "public",
+          handleUploadUrl: "/api/upload",
+        });
+      }
+
+      const payload: CreateBook = {
+        clerkId: user.id,
+        title: title.trim(),
+        author: author.trim(),
+        persona: voice,
+        fileURL: pdfBlob.url,
+        fileBlobKey: pdfBlob.pathname,
+        coverURL: coverBlob?.url,
+        coverBlobKey: coverBlob?.pathname,
+        fileSize: pdfFile.size,
+      };
+
+      const result = await createBook(payload);
+
+      if (!result.success || !result.data) {
+        toast.error(
+          "Something went wrong creating the book. Please try again.",
+          { id: toastId },
+        );
+        return;
+      }
+
+      // 2. Only save segments for a newly-created book, not a duplicate
+      if (!result.alreadyExists) {
+        toast.loading("Processing text for voice chat...", { id: toastId });
+        const segments = splitIntoSegments(parsed.text);
+        const segmentResult = await saveBookSegments(
+          result.data._id,
+          user.id,
+          segments,
+        );
+
+        if (!segmentResult.success) {
+          toast.error(
+            "Book created, but processing its text failed. Please try re-uploading.",
+            { id: toastId },
+          );
+          return;
+        }
+      }
+
+      toast.success(
+        result.alreadyExists
+          ? "This book already exists in your library."
+          : "Book uploaded successfully!",
+        { id: toastId },
+      );
+    } catch (error) {
+      console.error(error);
+      toast.error("Upload failed. Please try again.", { id: toastId });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <form
       className={`${styles.formContainer} ${styles.spaceY8}`}
       aria-label="Book upload form"
+      onSubmit={onSubmit}
     >
       {/* PDF Dropzone */}
       <div className={styles.field}>
@@ -149,8 +256,12 @@ const UploadForm: React.FC = () => {
       </div>
 
       <div className={styles.actions}>
-        <button type="button" className={styles.primary}>
-          Begin Synthesis
+        <button
+          type="submit"
+          className={styles.primary}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Uploading..." : "Begin Synthesis"}
         </button>
       </div>
     </form>

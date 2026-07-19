@@ -26,7 +26,6 @@ export interface IBookSegment extends Document {
   updatedAt: Date;
 }
 
-
 export interface IVoiceSession extends Document {
   _id: string;
   clerkId: string;
@@ -37,4 +36,30 @@ export interface IVoiceSession extends Document {
   billingPeriodStart: Date;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface CreateBook {
+  clerkId: string;
+  title: string;
+  author: string;
+  persona?: string;
+  fileURL: string;
+  fileBlobKey: string;
+  coverURL?: string;
+  coverBlobKey?: string;
+  fileSize: number;
+}
+
+export interface TextSegment {
+  text: string;
+  segmentIndex: number;
+  pageNumber?: number;
+  wordCount: number;
+}
+
+export interface BookCardProps {
+  title: string;
+  author: string;
+  coverURL: string;
+  slug: string;
 }

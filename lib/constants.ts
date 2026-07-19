@@ -97,3 +97,5 @@ export const voices = [
     desc: "Young female, American, soft & approachable",
   },
 ];
+
+export const DEFAULT_VOICE = "rachel";

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import logo from "@/app/assets/logo_white_transparent.png";
+import logo from "@/app/assets/logo_dark.png";
 import { SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
 
 const navItems = [
@@ -32,7 +32,7 @@ const Navbar = () => {
             height={48}
             className="object-contain"
           />
-          <span className="font-serif text-lg font-medium text-foreground">
+          <span className="font-semibold text-md text-gray-900">
             BookTalk
           </span>
         </Link>
