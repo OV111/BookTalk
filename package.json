@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:library": "node --env-file=.env.local scripts/seed-library.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -14,6 +15,7 @@
     "@vercel/blob": "^2.6.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "ldrs": "^1.1.9",
     "lucide-react": "^1.25.0",
     "mongodb": "^7.5.0",
     "mongoose": "^9.7.4",

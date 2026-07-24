@@ -4,8 +4,8 @@ export interface Book {
   author: string;
   slug: string;
   coverURL: string;
-  coverColor: string;
-  genre: string;
+  coverColor?: string;
+  genre?: string;
   trending?: boolean;
   recommended?: boolean;
 }

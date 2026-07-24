@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import logo from "@/app/assets/logo_dark.png";
+import logo from "@/app/assets/bookified-logo-64.png";
 import { SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
 
 const navItems = [

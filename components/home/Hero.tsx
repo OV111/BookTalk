@@ -20,10 +20,12 @@ export default function Hero() {
             and discuss your favorite reads.
           </p>
 
-          <button className="mt-6 inline-flex items-center gap-2 bg-white text-gray-900 px-4 py-2 rounded-xl cursor-pointer">
+          <Link href="/books/new">
+          <button  className="mt-6 inline-flex items-center gap-2 bg-card text-foreground border border-border px-4 py-2 rounded-xl cursor-pointer hover:bg-muted transition-colors">
             <Plus size={16} />
             Add new book
           </button>
+          </Link>
         </div>
 
         <div className="flex items-center gap-10">

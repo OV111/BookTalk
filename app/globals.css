@@ -287,6 +287,7 @@
     @apply font-sans;
     scroll-behavior: smooth;
     scroll-padding-top: 4.5rem;
+    scrollbar-gutter: stable;
   }
   ::selection {
     background: color-mix(in oklch, var(--primary) 30%, transparent);

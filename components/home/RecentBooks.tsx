@@ -10,7 +10,7 @@ export default function RecentBooks() {
   return (
     <section className="mb-6">
       <div className="flex justify-between mb-4">
-        <h2 className="text-lg font-semibold">Recent books</h2>
+        <h2 className="text-xl  font-semibold">Recent books</h2>
 
         <div className="relative">
           <input

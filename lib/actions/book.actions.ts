@@ -5,6 +5,9 @@ import Book from "@/database/models/book.model";
 import { connectToDatabase } from "@/database/mongoose";
 import { generateSlug, serializeData } from "@/lib/utils";
 import BookSegment from "@/database/models/book-segment.model";
+import { auth } from "@clerk/nextjs/server";
+import { getUserPlan } from "@/lib/subscription.server";
+import { PLAN_LIMITS } from "@/lib/subscription-constants";
 
 export const getBookBySlug = async (slug: string) => {
   try {
@@ -14,6 +17,17 @@ export const getBookBySlug = async (slug: string) => {
     return { success: true, data: serializeData(book) };
   } catch (e) {
     return { success: false, error: String(e) };
+  }
+};
+
+export const getBooksByUser = async (clerkId: string) => {
+  try {
+    await connectToDatabase();
+    const books = await Book.find({ clerkId }).sort({ createdAt: -1 }).lean();
+    return { success: true, data: serializeData(books) };
+  } catch (e) {
+    console.error("[getBooksByUser] failed:", e);
+    return { success: false, error: String(e), data: [] };
   }
 };
 
@@ -42,6 +56,11 @@ export const checkBookExists = async (title: string) => {
 
 export const createBook = async (data: CreateBook) => {
   try {
+    const { userId } = await auth();
+    if (!userId || userId !== data.clerkId) {
+      return { success: false, error: "Unauthorized" };
+    }
+
     await connectToDatabase();
 
     const slug = generateSlug(data.title);
@@ -52,6 +71,18 @@ export const createBook = async (data: CreateBook) => {
         success: true,
         data: serializeData(existingBook),
         alreadyExists: true,
+      };
+    }
+
+    const plan = await getUserPlan();
+    const limits = PLAN_LIMITS[plan];
+    const bookCount = await Book.countDocuments({ clerkId: userId });
+
+    if (bookCount >= limits.maxBooks) {
+      return {
+        success: false,
+        error: `You have reached the maximum number of books allowed for your ${plan} plan (${limits.maxBooks}). Please upgrade to add more books.`,
+        isBillingError: true,
       };
     }
 

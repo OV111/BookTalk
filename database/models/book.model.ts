@@ -13,6 +13,7 @@ const BookSchema = new Schema<IBook>(
       trim: true,
     },
     author: { type: String, required: true },
+    genre: { type: String, default: "Uncategorized" },
     persona: { type: String },
     fileURL: { type: String, required: true },
     fileBlobKey: { type: String, required: true },
