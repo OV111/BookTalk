@@ -1,19 +1,10 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import * as pdfjsLib from "pdfjs-dist";
 import { TextSegment } from "@/types/types";
 import { voices, DEFAULT_VOICE } from "@/lib/constants";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
-}
-
-// Point pdf.js at its worker bundle (required for browser use)
-if (typeof window !== "undefined") {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.min.mjs",
-    import.meta.url,
-  ).toString();
 }
 
 export const getVoice = (persona?: string) => {
@@ -54,11 +45,22 @@ export const escapeRegex = (str: string): string => {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
-// Splits text content into segments for MongoDB storage and search
+/**
+ * FIX: previously this received one big joined string with no way to know
+ * which page each word came from, because parsePDFFile flattened all pages
+ * into a single string before this ran. Now it receives an array of
+ * per-page text (see ParsedPage below) and tracks the page number for
+ * every segment as it slices across page boundaries.
+ */
+export type ParsedPage = {
+  pageNumber: number;
+  text: string;
+};
+
 export const splitIntoSegments = (
-  text: string,
+  pages: ParsedPage[],
   segmentSize: number = 500,
-  overlapSize: number = 50,
+  overlapSize: number = 50
 ): TextSegment[] => {
   if (segmentSize <= 0) {
     throw new Error("segmentSize must be greater than 0");
@@ -67,26 +69,40 @@ export const splitIntoSegments = (
     throw new Error("overlapSize must be >= 0 and < segmentSize");
   }
 
-  const words = text.split(/\s+/).filter((word) => word.length > 0);
-  const segments: TextSegment[] = [];
+  // Flatten to a list of { word, pageNumber } so we know, for any word
+  // index in the combined text, which page it originally came from.
+  const wordsWithPage: { word: string; pageNumber: number }[] = [];
+  for (const page of pages) {
+    const words = page.text.split(/\s+/).filter((w) => w.length > 0);
+    for (const word of words) {
+      wordsWithPage.push({ word, pageNumber: page.pageNumber });
+    }
+  }
 
+  const segments: TextSegment[] = [];
   let segmentIndex = 0;
   let startIndex = 0;
 
-  while (startIndex < words.length) {
-    const endIndex = Math.min(startIndex + segmentSize, words.length);
-    const segmentWords = words.slice(startIndex, endIndex);
-    const segmentText = segmentWords.join(" ");
+  while (startIndex < wordsWithPage.length) {
+    const endIndex = Math.min(startIndex + segmentSize, wordsWithPage.length);
+    const segmentSlice = wordsWithPage.slice(startIndex, endIndex);
+    const segmentText = segmentSlice.map((w) => w.word).join(" ");
+
+    // Page number for a segment = the page its first word came from.
+    // (A segment can span two pages near a page boundary; we tag it with
+    // where it starts, which is what "jump to source page" links use.)
+    const pageNumber = segmentSlice[0]?.pageNumber ?? pages[0]?.pageNumber ?? 1;
 
     segments.push({
       text: segmentText,
       segmentIndex,
-      wordCount: segmentWords.length,
+      pageNumber,
+      wordCount: segmentSlice.length,
     });
 
     segmentIndex++;
 
-    if (endIndex >= words.length) break;
+    if (endIndex >= wordsWithPage.length) break;
 
     startIndex += segmentSize - overlapSize;
   }
@@ -95,15 +111,37 @@ export const splitIntoSegments = (
 };
 
 export interface ParsedPDF {
-  text: string;
+  text: string; // full joined text, kept for backwards-compat / display
+  pages: ParsedPage[]; // NEW: per-page text, needed for page-aware segments
   pageCount: number;
   coverImage: string;
 }
 
+export function dataURItoBlob(dataURI: string): Blob {
+  const byteString = atob(dataURI.split(",")[1]);
+  const mimeString = dataURI.split(",")[0].split(":")[1].split(";")[0];
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+  for (let i = 0; i < byteString.length; i++) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  return new Blob([ab], { type: mimeString });
+}
+
+/**
+ * FIX: now returns `pages` (per-page text) alongside the joined `text`,
+ * so downstream chunking can tag each segment with its real page number
+ * instead of losing that information at the join step.
+ */
 export async function parsePDFFile(file: File): Promise<ParsedPDF> {
+  const pdfjsLib = await import("pdfjs-dist");
+
+  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+  }
+
   try {
     const arrayBuffer = await file.arrayBuffer();
-
     const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
     const pdfDocument = await loadingTask.promise;
 
@@ -121,29 +159,31 @@ export async function parsePDFFile(file: File): Promise<ParsedPDF> {
 
     await firstPage.render({
       canvasContext: context,
+      canvas: canvas,
       viewport: viewport,
     }).promise;
 
     const coverImage = canvas.toDataURL("image/png");
 
-    const pageTexts: string[] = [];
+    const pages: ParsedPage[] = [];
     for (let pageNum = 1; pageNum <= pdfDocument.numPages; pageNum++) {
       const page = await pdfDocument.getPage(pageNum);
       const textContent = await page.getTextContent();
       const pageText = textContent.items
         .map((item) => ("str" in item ? item.str : ""))
         .join(" ");
-      pageTexts.push(pageText);
+      pages.push({ pageNumber: pageNum, text: pageText });
     }
 
     return {
-      text: pageTexts.join("\n\n"),
+      text: pages.map((p) => p.text).join("\n\n"),
+      pages,
       pageCount: pdfDocument.numPages,
       coverImage,
     };
   } catch (error) {
     throw new Error(
-      `Failed to parse PDF file: ${error instanceof Error ? error.message : String(error)}`,
+      `Failed to parse PDF file: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }

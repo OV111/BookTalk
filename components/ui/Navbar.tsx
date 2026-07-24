@@ -17,7 +17,6 @@ const navItems = [
 
 const Navbar = () => {
   const pathname = usePathname();
-  console.log(pathname);
   return (
     <header
       style={{ backgroundColor: "#F9F3E9" }}

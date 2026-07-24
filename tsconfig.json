@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-  ],
-  "exclude": ["node_modules"]
+, "lib/parse"  ],
+  "exclude": ["node_modules", "tempchat-with-pdf"]
 }

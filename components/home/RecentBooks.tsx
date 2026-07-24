@@ -1,9 +1,12 @@
-
+"use client";
 import { Plus, Search } from "lucide-react";
 import BookCard from "./BookCard";
 import { sampleBooks } from "@/lib/constants";
+import {useRouter} from "next/navigation";
 
 export default function RecentBooks() {
+  const router = useRouter();
+
   return (
     <section className="mb-6">
       <div className="flex justify-between mb-4">
@@ -27,7 +30,14 @@ export default function RecentBooks() {
           <div className="mb-3">
             <Plus />
           </div>
-          <div className="font-medium text-sm">Add new book</div>
+          <div
+            className="font-medium text-sm"
+            onClick={() => {
+              router.push("/books/new");
+            }}
+          >
+            Add new book
+          </div>
         </div>
       </div>
     </section>

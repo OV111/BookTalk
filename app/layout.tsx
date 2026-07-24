@@ -32,7 +32,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${ibmPlexSerif.variable} ${monaSans.variable} relative font-sans h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${ibmPlexSerif.variable} ${monaSans.variable} relative font-sans h-full`}
     >
       <body className="min-h-full flex flex-col">
         <ClerkProvider>
