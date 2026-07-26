@@ -29,6 +29,7 @@ export const connectToDatabase = async () => {
 
   if (!cached.promise) {
     cached.promise = mongoose.connect(MONGODB_URI, {
+      dbName: "booktalk",
       bufferCommands: false,
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 10000,

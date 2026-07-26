@@ -216,23 +216,37 @@ export const voices = [
     id: "dave",
     label: "Dave",
     desc: "Young male, British-Essex, casual & conversational",
+    elevenLabsVoiceId: "", // TODO: paste real voice ID from your ElevenLabs Voice Library
   },
   {
     id: "daniel",
     label: "Daniel",
     desc: "Middle-aged male, British, authoritative but warm",
+    elevenLabsVoiceId: "",
   },
-  { id: "chris", label: "Chris", desc: "Male, casual & easy-going" },
+  {
+    id: "chris",
+    label: "Chris",
+    desc: "Male, casual & easy-going",
+    elevenLabsVoiceId: "",
+  },
   {
     id: "rachel",
     label: "Rachel",
     desc: "Young female, American, calm & clear",
+    elevenLabsVoiceId: "",
   },
   {
     id: "sarah",
     label: "Sarah",
     desc: "Young female, American, soft & approachable",
+    elevenLabsVoiceId: "",
   },
 ];
 
 export const DEFAULT_VOICE = "rachel";
+
+export const ASSISTANT_ID = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID ?? "";
+
+export const getVoiceById = (id: string) =>
+  voices.find((v) => v.id === id) ?? voices.find((v) => v.id === DEFAULT_VOICE)!;

@@ -8,6 +8,8 @@ import BookSegment from "@/database/models/book-segment.model";
 import { auth } from "@clerk/nextjs/server";
 import { getUserPlan } from "@/lib/subscription.server";
 import { PLAN_LIMITS } from "@/lib/subscription-constants";
+import { generateEmbedding, generateEmbeddings } from "@/lib/embeddings";
+import mongoose from "mongoose";
 
 export const getBookBySlug = async (slug: string) => {
   try {
@@ -101,14 +103,18 @@ export const saveBookSegments = async (
 ) => {
   try {
     await connectToDatabase();
+
+    const embeddings = await generateEmbeddings(segments.map((s) => s.text));
+
     const segmentsToInsert = segments.map(
-      ({ text, segmentIndex, pageNumber, wordCount }) => ({
+      ({ text, segmentIndex, pageNumber, wordCount }, i) => ({
         clerkId,
         bookId,
         content: text,
         segmentIndex,
         pageNumber,
         wordCount,
+        embedding: embeddings[i],
       }),
     );
     await BookSegment.insertMany(segmentsToInsert);
@@ -125,5 +131,44 @@ export const saveBookSegments = async (
       success: false,
       error: e,
     };
+  }
+};
+
+export const searchBookSegments = async (
+  bookId: string,
+  query: string,
+  limit: number = 3,
+) => {
+  try {
+    await connectToDatabase();
+
+    const queryEmbedding = await generateEmbedding(query);
+    const bookObjectId = new mongoose.Types.ObjectId(bookId);
+
+    const results = await BookSegment.aggregate([
+      {
+        $vectorSearch: {
+          index: "booktalk",
+          path: "embedding",
+          queryVector: queryEmbedding,
+          filter: { bookId: bookObjectId },
+          numCandidates: 100,
+          limit,
+        },
+      },
+      {
+        $project: {
+          content: 1,
+          pageNumber: 1,
+          segmentIndex: 1,
+          score: { $meta: "vectorSearchScore" },
+        },
+      },
+    ]);
+
+    return { success: true, data: results };
+  } catch (e) {
+    console.error("[searchBookSegments] failed:", e);
+    return { success: false, error: String(e), data: [] };
   }
 };

@@ -9,6 +9,7 @@ const BookSegmentSchema = new Schema<IBookSegment>(
     segmentIndex: { type: Number, required: true },
     pageNumber: { type: Number },
     wordCount: { type: Number, required: true },
+    embedding: { type: [Number], default: undefined },
   },
   { timestamps: true },
 );

@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { connectToDatabase } from "@/database/mongoose";
-import BookSegment from "@/database/models/book-segment.model";
-import { serializeData } from "@/lib/utils";
+import { searchBookSegments } from "@/lib/actions/book.actions";
+import { generateAnswer } from "@/lib/llm";
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,34 +14,20 @@ export async function POST(req: NextRequest) {
     if (!question?.trim()) {
       return NextResponse.json({ error: "Question is required" }, { status: 400 });
     }
+    if (!bookId) {
+      return NextResponse.json({ error: "bookId is required" }, { status: 400 });
+    }
 
-    await connectToDatabase();
+    const searchResult = await searchBookSegments(bookId, question, 5);
+    if (!searchResult.success) {
+      return NextResponse.json({ error: "Search failed" }, { status: 500 });
+    }
 
-    const filter: Record<string, unknown> = {
-      $text: { $search: question },
-      clerkId: userId,
-    };
-    if (bookId) filter.bookId = bookId;
-
-    const segments = await BookSegment.find(filter, {
-      score: { $meta: "textScore" },
-      content: 1,
-      pageNumber: 1,
-      segmentIndex: 1,
-      bookId: 1,
-    })
-      .sort({ score: { $meta: "textScore" } })
-      .limit(5)
-      .lean();
-
-    const sources = serializeData(segments);
-
-    // TODO: Replace with Claude/OpenAI call
-    // const answer = await generateAnswer(question, sources);
-    const answer =
-      sources.length > 0
-        ? sources.map((s: { content: string }) => s.content).join("\n\n---\n\n")
-        : "No relevant passages found in your library for that question.";
+    const sources = searchResult.data;
+    const answer = await generateAnswer(
+      question,
+      sources.map((s: { content: string }) => s.content),
+    );
 
     return NextResponse.json({ answer, sources });
   } catch (e) {

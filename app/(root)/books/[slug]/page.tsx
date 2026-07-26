@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, Mic } from "lucide-react";
 import Link from "next/link";
 import { getBookBySlug } from "@/lib/actions/book.actions";
 import BookChat from "@/components/home/BookChat";
+import VoiceChat from "@/components/home/VoiceChat";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -63,6 +64,11 @@ export default async function BookPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      <section className="mb-10">
+        <h2 className="text-xl font-semibold mb-4 text-foreground">Talk to this book</h2>
+        <VoiceChat book={book} />
+      </section>
 
       <section>
         <h2 className="text-xl font-semibold mb-4 text-foreground">Ask this book</h2>
