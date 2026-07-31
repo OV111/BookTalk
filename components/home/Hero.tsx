@@ -28,7 +28,7 @@ export default function Hero() {
           </Link>
         </div>
 
-        <div className="flex items-center gap-10">
+        <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-10">
           <div className="w-64 h-38 md:w-80 md:h-40 relative">
             <Image
               src={globe}

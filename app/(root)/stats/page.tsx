@@ -10,7 +10,7 @@ export default async function StatsPage() {
   const result = await getUserStats();
   if (!result.success || !result.data) {
     return (
-      <main className="min-h-[80vh] px-6 py-2 pt-4 max-w-7xl mx-22.5 font-sans">
+      <main className="min-h-[80vh] px-6 py-2 pt-4 max-w-7xl mx-auto md:mx-22.5 font-sans">
         <p className="text-sm text-muted-foreground">
           Couldn&apos;t load your stats right now. Please try again later.
         </p>

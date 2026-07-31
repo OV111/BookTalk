@@ -20,7 +20,7 @@ export default function LibraryClient({ books }: { books: Book[] }) {
   });
 
   return (
-    <main className="min-h-[80vh] px-6 py-2 pt-4 max-w-7xl mx-22.5 font-sans">
+    <main className="min-h-[80vh] px-6 py-2 pt-4 max-w-7xl mx-auto md:mx-22.5 font-sans">
       {/* All books + search + genre filter */}
       <section className="mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">

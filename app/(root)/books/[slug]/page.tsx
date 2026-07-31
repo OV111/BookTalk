@@ -26,8 +26,8 @@ export default async function BookPage({ params }: Props) {
   const description = descriptionResult.data;
 
   return (
-    <main className="min-h-[80vh] px-6 py-2 pt-4 max-w-9xl mx-20 font-sans">
-      <div className="flex flex-row lg:flex-row gap-10">
+    <main className="min-h-[80vh] px-4 py-2 pt-4 max-w-9xl mx-auto md:mx-20 font-sans">
+      <div className="flex flex-col lg:flex-row gap-10">
         <div className="lg:w-1/2 shrink-0">
           <Link
             href="/library"
@@ -36,9 +36,9 @@ export default async function BookPage({ params }: Props) {
             <ArrowLeft size={16} />
             Back to Library
           </Link>
-          <div className="flex flex-row">
+          <div className="flex flex-col sm:flex-row">
             <div>
-              <div className="w-48 h-72 sm:w-56 sm:h-80 rounded-xl shadow-lg flex items-center justify-center overflow-hidden bg-muted mx-auto lg:mx-0">
+              <div className="w-40 h-60 sm:w-48 sm:h-72 lg:w-56 lg:h-80 rounded-xl shadow-lg flex items-center justify-center overflow-hidden bg-muted mx-auto sm:mx-0">
                 {book.coverURL && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -49,7 +49,7 @@ export default async function BookPage({ params }: Props) {
                 )}
               </div>
             </div>
-            <div className="mt-0 mx-4">
+            <div className="mt-4 sm:mt-0 sm:mx-4">
               <h1 className="text-2xl   font-bold text-foreground leading-tight">
                 {book.title}
               </h1>

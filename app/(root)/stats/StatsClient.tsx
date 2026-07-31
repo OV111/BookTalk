@@ -50,7 +50,7 @@ export default function StatsClient({ stats }: { stats: Stats }) {
   );
 
   return (
-    <main className="min-h-[80vh] px-6 py-2 pt-4 max-w-7xl mx-22.5 font-sans">
+    <main className="min-h-[80vh] px-6 py-2 pt-4 max-w-7xl mx-auto md:mx-22.5 font-sans">
       <h1 className="text-2xl md:text-3xl font-heading text-foreground mb-6">
         Your Stats
       </h1>

@@ -16,15 +16,15 @@ export default function RecentBooks({ books }: { books: Book[] }) {
 
   return (
     <section className="mb-6">
-      <div className="flex justify-between mb-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
         <h2 className="text-xl font-semibold">Recent books</h2>
 
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search books"
-            className="pl-9 px-3 py-2 border rounded-xl"
+            className="w-full sm:w-auto pl-9 px-3 py-2 border rounded-xl"
           />
           <Search size={16} className="absolute left-3 top-3 text-gray-400" />
         </div>

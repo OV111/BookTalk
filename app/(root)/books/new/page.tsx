@@ -6,13 +6,13 @@ export default async function NewBook() {
   await auth.protect();
 
   return (
-    <main className="wrapper container">
+    <main className="wrapper">
       <div className="mx-auto max-w-[800px] space-y-10">
-        <section className="flex flex-col gap-4"  >
+        <section className="flex flex-col gap-4">
           <h1 className="text-2xl font-semibold text-center text-[#aa7b38]">
             Add a New Book
           </h1>
-          <p className="text-md  text-[#6b4a2a] text-center">
+          <p className="text-md text-[#6b4a2a] text-center">
             Upload a PDF to generate your interactive interview
           </p>
         </section>
