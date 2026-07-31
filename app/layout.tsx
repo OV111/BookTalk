@@ -1,20 +1,15 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { IBM_Plex_Serif, Mona_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/ui/Navbar";
+import PaymentFailedBanner from "@/components/ui/PaymentFailedBanner";
 import { Toaster } from "@/components/ui/sonner";
 
-const ibmPlexSerif = IBM_Plex_Serif({
-  variable: "--font-ibm-plex-serif",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const monaSans = Mona_Sans({
+const monaSans = localFont({
+  src: "../node_modules/mona-sans/Mona-Sans.woff2",
   variable: "--font-mona-sans",
-  subsets: ["latin"],
+  weight: "200 900",
   display: "swap",
 });
 
@@ -33,11 +28,12 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${ibmPlexSerif.variable} ${monaSans.variable} relative font-sans h-full`}
+      className={`${monaSans.variable} relative font-sans h-full`}
     >
       <body className="min-h-full flex flex-col">
         <ClerkProvider>
           <Navbar />
+          <PaymentFailedBanner />
           {children}
         </ClerkProvider>
         <Toaster />

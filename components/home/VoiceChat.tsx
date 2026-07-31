@@ -11,8 +11,17 @@ interface Book {
 }
 
 export default function VoiceChat({ book }: { book: Book }) {
-  const { status, isActive, messages, currentMessage, currentUserMessage, start, stop, error, clearError } =
-    useVapi(book);
+  const {
+    status,
+    isActive,
+    messages,
+    currentMessage,
+    currentUserMessage,
+    start,
+    stop,
+    error,
+    clearError,
+  } = useVapi(book);
 
   return (
     <div className="flex flex-col gap-3">
@@ -20,8 +29,10 @@ export default function VoiceChat({ book }: { book: Book }) {
         <button
           onClick={isActive ? stop : start}
           disabled={status === "connecting"}
-          className={`flex items-center justify-center w-14 h-14 rounded-full transition-colors disabled:opacity-50 ${
-            isActive ? "bg-red-500 hover:bg-red-600" : "bg-sky-600 hover:bg-sky-700"
+          className={`cursor-pointer flex items-center justify-center w-14 h-14 rounded-full transition-colors disabled:opacity-50 ${
+            isActive
+              ? "bg-red-500 hover:bg-red-600"
+              : "bg-sky-600 hover:bg-sky-700"
           }`}
           aria-label={isActive ? "Stop voice chat" : "Start voice chat"}
         >
@@ -58,8 +69,13 @@ export default function VoiceChat({ book }: { book: Book }) {
       {messages.length > 0 && (
         <div className="flex flex-col gap-2 max-h-64 overflow-y-auto bg-muted rounded-xl p-4">
           {messages.map((m, i) => (
-            <div key={i} className={`text-sm ${m.role === "user" ? "text-right" : "text-left"}`}>
-              <span className="font-medium">{m.role === "user" ? "You" : "Assistant"}: </span>
+            <div
+              key={i}
+              className={`text-sm ${m.role === "user" ? "text-right" : "text-left"}`}
+            >
+              <span className="font-medium">
+                {m.role === "user" ? "You" : "Assistant"}:{" "}
+              </span>
               {m.content}
             </div>
           ))}

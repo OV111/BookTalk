@@ -1,19 +1,28 @@
 "use client";
+import { useState } from "react";
 import { Plus, Search } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import BookCard from "./BookCard";
-import { sampleBooks } from "@/lib/constants";
-import {useRouter} from "next/navigation";
+import { Book } from "@/lib/constants";
 
-export default function RecentBooks() {
+export default function RecentBooks({ books }: { books: Book[] }) {
   const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  const filteredBooks = books.filter((book) =>
+    `${book.title} ${book.author}`.toLowerCase().includes(query.toLowerCase()),
+  );
 
   return (
     <section className="mb-6">
       <div className="flex justify-between mb-4">
-        <h2 className="text-xl  font-semibold">Recent books</h2>
+        <h2 className="text-xl font-semibold">Recent books</h2>
 
         <div className="relative">
           <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Search books"
             className="pl-9 px-3 py-2 border rounded-xl"
           />
@@ -21,23 +30,32 @@ export default function RecentBooks() {
         </div>
       </div>
 
+      {books.length === 0 ? (
+        <p className="text-sm text-muted-foreground mb-4">
+          You haven&apos;t added any books yet. Add your first one to see it
+          here.
+        </p>
+      ) : filteredBooks.length === 0 ? (
+        <p className="text-sm text-muted-foreground mb-4">
+          No books match &ldquo;{query}&rdquo;.
+        </p>
+      ) : null}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        {sampleBooks.map((book) => (
-          <BookCard key={book._id} book={book} />
+        {filteredBooks.map((book) => (
+          <Link href={`/books/${book.slug}`} key={book._id}>
+            <BookCard book={book} />
+          </Link>
         ))}
 
-        <div className="rounded-xl p-6 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors">
+        <div
+          onClick={() => router.push("/books/new")}
+          className="rounded-xl p-6 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors"
+        >
           <div className="mb-3">
             <Plus />
           </div>
-          <div
-            className="font-medium text-sm"
-            onClick={() => {
-              router.push("/books/new");
-            }}
-          >
-            Add new book
-          </div>
+          <div className="font-medium text-sm">Add new book</div>
         </div>
       </div>
     </section>

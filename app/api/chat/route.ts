@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { searchBookSegments } from "@/lib/actions/book.actions";
+import { saveMessage } from "@/lib/actions/message.actions";
 import { generateAnswer } from "@/lib/llm";
 
 export async function POST(req: NextRequest) {
@@ -27,6 +28,17 @@ export async function POST(req: NextRequest) {
     const answer = await generateAnswer(
       question,
       sources.map((s: { content: string }) => s.content),
+    );
+
+    await saveMessage(bookId, "user", question);
+    await saveMessage(
+      bookId,
+      "assistant",
+      answer,
+      sources.map((s: { segmentIndex: number; pageNumber?: number }) => ({
+        segmentIndex: s.segmentIndex,
+        pageNumber: s.pageNumber,
+      })),
     );
 
     return NextResponse.json({ answer, sources });

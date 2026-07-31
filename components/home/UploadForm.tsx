@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { upload } from "@vercel/blob/client";
 import { Upload, Image as ImageIcon } from "lucide-react";
-import { voices } from "@/lib/constants";
+import { voices, DEFAULT_VOICE } from "@/lib/constants";
 import { toast } from "sonner";
 import { createBook, saveBookSegments } from "@/lib/actions/book.actions";
 import { parsePDFFile, splitIntoSegments, dataURItoBlob } from "@/lib/utils";
@@ -20,7 +20,7 @@ const UploadForm: React.FC = () => {
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
-  const [voice, setVoice] = useState("rachel");
+  const [voice, setVoice] = useState(DEFAULT_VOICE);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
@@ -54,7 +54,7 @@ const UploadForm: React.FC = () => {
     setCoverPreview(null);
     setTitle("");
     setAuthor("");
-    setVoice("rachel");
+    setVoice(DEFAULT_VOICE);
   };
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -70,12 +70,7 @@ const UploadForm: React.FC = () => {
 
     try {
       // STEP 1: Parse PDF
-      console.log("🔵 STEP 1: Parsing PDF...");
       const parsed = await parsePDFFile(pdfFile);
-      console.log(
-        "✅ STEP 1: PDF parsed successfully, text length:",
-        parsed.text?.length,
-      );
 
       if (!parsed.text || parsed.text.trim().length === 0) {
         toast.error(
@@ -89,17 +84,12 @@ const UploadForm: React.FC = () => {
       toast.loading("Uploading your book...", { id: toastId });
 
       // STEP 2: Upload PDF to Vercel Blob
-      console.log("🔵 STEP 2: Uploading PDF...");
       let pdfResult;
       try {
         pdfResult = await upload(pdfFile.name, pdfFile, {
           access: "public",
           handleUploadUrl: "/api/blob-upload",
         });
-
-        console.log("✅ STEP 2: PDF uploaded successfully");
-        console.log("  - url:", pdfResult.url);
-        console.log("  - pathname:", pdfResult.pathname);
       } catch (uploadError) {
         console.error("❌ STEP 2: PDF upload failed:", uploadError);
         toast.error("Failed to upload PDF: " + String(uploadError), {
@@ -110,31 +100,24 @@ const UploadForm: React.FC = () => {
       }
 
       // STEP 3: Upload cover (optional)
-      console.log("🔵 STEP 3: Processing cover...");
       let coverResult: Awaited<ReturnType<typeof upload>> | null = null;
 
       try {
         if (coverFile) {
-          console.log("  - Using provided cover file...");
           coverResult = await upload(coverFile.name, coverFile, {
             access: "public",
             handleUploadUrl: "/api/blob-upload",
           });
-          console.log("✅ STEP 3: Cover uploaded (provided)");
         } else if (
           parsed.coverImage &&
           parsed.coverImage.startsWith("data:image")
         ) {
-          console.log("  - Generating cover from PDF...");
           const blob = dataURItoBlob(parsed.coverImage);
           const autoFile = new File([blob], "cover.png", { type: "image/png" });
           coverResult = await upload(autoFile.name, autoFile, {
             access: "public",
             handleUploadUrl: "/api/blob-upload",
           });
-          console.log("✅ STEP 3: Cover uploaded (auto-generated)");
-        } else {
-          console.log("  - No cover provided or generated");
         }
       } catch (coverError) {
         console.warn(
@@ -145,7 +128,6 @@ const UploadForm: React.FC = () => {
       }
 
       // STEP 4: Save to database
-      console.log("🔵 STEP 4: Saving to database...");
       const payload: CreateBook = {
         clerkId: user.id,
         title: title.trim(),
@@ -157,12 +139,10 @@ const UploadForm: React.FC = () => {
         coverBlobKey: coverResult?.pathname,
         fileSize: pdfFile.size,
       };
-      console.log("  - Payload:", JSON.stringify(payload, null, 2));
 
       let result;
       try {
         result = await createBook(payload);
-        console.log("✅ STEP 4: createBook response:", result);
       } catch (createBookError) {
         console.error(
           "❌ STEP 4: createBook threw an exception:",
@@ -186,7 +166,6 @@ const UploadForm: React.FC = () => {
 
       // STEP 5: Save segments (if new book)
       if (!result.alreadyExists) {
-        console.log("🔵 STEP 5: Saving text segments...");
         toast.loading("Processing text for voice chat...", { id: toastId });
         try {
           const segments = splitIntoSegments(parsed.pages);
@@ -208,7 +187,6 @@ const UploadForm: React.FC = () => {
             setIsSubmitting(false);
             return;
           }
-          console.log("✅ STEP 5: Segments saved successfully");
         } catch (segmentError) {
           console.error(
             "❌ STEP 5: Segment save threw exception:",
@@ -220,7 +198,6 @@ const UploadForm: React.FC = () => {
         }
       }
 
-      console.log("🎉 ALL STEPS COMPLETED SUCCESSFULLY");
       toast.success(
         result.alreadyExists
           ? "This book already exists in your library."
@@ -241,7 +218,7 @@ const UploadForm: React.FC = () => {
   return (
     <form
       ref={formRef}
-      className="font-serif text-[#6b4a2a] max-w-190 mx-auto flex flex-col gap-8"
+      className="font-serif text-[#6b4a2a] max-w-190 mx-auto flex flex-col gap-8 mb-14"
       aria-label="Book upload form"
       onSubmit={onSubmit}
     >
@@ -362,10 +339,10 @@ const UploadForm: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="">
         <button
           type="submit"
-          className="bg-[#6b4a2a] text-white px-5 py-3 rounded-[10px] border-none cursor-pointer font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="bg-[#6b4a2a] w-full text-white px-5 py-3 rounded-[10px] border-none cursor-pointer font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Uploading..." : "Begin Synthesis"}

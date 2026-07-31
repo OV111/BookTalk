@@ -45,3 +45,35 @@ export async function generateAnswer(
 
   return response.choices[0]?.message?.content ?? "No answer generated.";
 }
+
+export async function generateBookDescription(
+  title: string,
+  author: string,
+  openingSegments: string[],
+): Promise<string> {
+  if (openingSegments.length === 0) {
+    return "";
+  }
+
+  const excerpt = openingSegments.join("\n\n---\n\n");
+
+  const response = await getClient().chatCompletion({
+    model: CHAT_MODEL,
+    provider: "novita",
+    messages: [
+      {
+        role: "system",
+        content:
+          "You write short, engaging back-cover style book descriptions (2-3 sentences, no spoilers) " +
+          "based only on the opening excerpts provided.",
+      },
+      {
+        role: "user",
+        content: `Book: "${title}" by ${author}\n\nOpening excerpts:\n${excerpt}\n\nWrite a short description of this book.`,
+      },
+    ],
+    max_tokens: 150,
+  });
+
+  return response.choices[0]?.message?.content?.trim() ?? "";
+}

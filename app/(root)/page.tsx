@@ -1,18 +1,29 @@
+import { auth } from "@clerk/nextjs/server";
 import Hero from "@/components/home/Hero";
-import Stats from "@/components/home/Stats";
 import ContinueReading from "@/components/home/ContinueReading";
 import RecentBooks from "@/components/home/RecentBooks";
 import TrendedBooks from "@/components/home/TrendedBooks";
 import LibraryChat from "@/components/home/LibraryChat";
+import { getBooksByUser } from "@/lib/actions/book.actions";
+import { Book } from "@/lib/constants";
 
-export default function Home() {
+export default async function Home() {
+  const { userId } = await auth();
+
+  let books: Book[] = [];
+  if (userId) {
+    const result = await getBooksByUser(userId);
+    books = result.success ? result.data : [];
+  }
+
+  const mostRecentBook = books[0] ?? null;
+
   return (
-    <main className="min-h-[80vh] px-6 py-8 pt-24 max-w-7xl mx-auto font-sans">
+    <main className="min-h-[80vh] px-6 py-8 pt-14 max-w-7xl mx-auto font-sans">
       <Hero />
-      <Stats />
-      <ContinueReading />
+      {userId && <ContinueReading book={mostRecentBook} />}
       <TrendedBooks />
-      <RecentBooks />
+      {userId && <RecentBooks books={books} />}
       <LibraryChat />
     </main>
   );

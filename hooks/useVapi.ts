@@ -10,7 +10,9 @@ let vapi: InstanceType<typeof Vapi>;
 function getVapi() {
   if (!vapi) {
     if (!VAPI_API_KEY) {
-      throw new Error("NEXT_PUBLIC_VAPI_API_KEY environment variable is not set");
+      throw new Error(
+        "NEXT_PUBLIC_VAPI_API_KEY environment variable is not set",
+      );
     }
     vapi = new Vapi(VAPI_API_KEY);
   }
@@ -84,7 +86,10 @@ export function useVapi(book: Book) {
           return;
         }
 
-        if (message.role === "assistant" && message.transcriptType === "partial") {
+        if (
+          message.role === "assistant" &&
+          message.transcriptType === "partial"
+        ) {
           setCurrentMessage(message.transcript);
           return;
         }
@@ -95,11 +100,18 @@ export function useVapi(book: Book) {
 
           setMessages((prev) => {
             const isDupe = prev.some(
-              (m) => m.role === message.role && m.content === message.transcript,
+              (m) =>
+                m.role === message.role && m.content === message.transcript,
             );
             return isDupe
               ? prev
-              : [...prev, { role: message.role as "user" | "assistant", content: message.transcript }];
+              : [
+                  ...prev,
+                  {
+                    role: message.role as "user" | "assistant",
+                    content: message.transcript,
+                  },
+                ];
           });
         }
       },

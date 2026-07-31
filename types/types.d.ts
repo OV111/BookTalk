@@ -40,6 +40,22 @@ export interface IVoiceSession extends Document {
   updatedAt: Date;
 }
 
+export interface IMessageSource {
+  segmentIndex: number;
+  pageNumber?: number;
+}
+
+export interface IMessage extends Document {
+  _id: string;
+  clerkId: string;
+  bookId: Types.ObjectId;
+  role: "user" | "assistant";
+  content: string;
+  sources?: IMessageSource[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface CreateBook {
   clerkId: string;
   title: string;

@@ -1,6 +1,6 @@
 import React from "react";
 import { auth } from "@clerk/nextjs/server";
-import UploadForm from "@/components/UploadForm";
+import UploadForm from "@/components/home/UploadForm";
 
 export default async function NewBook() {
   await auth.protect();

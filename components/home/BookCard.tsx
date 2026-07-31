@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Mic } from "lucide-react";
 import { TailChase } from "ldrs/react";
 import "ldrs/react/TailChase.css";
@@ -11,12 +12,6 @@ interface BookCardProps {
 }
 
 export default function BookCard({ book }: BookCardProps) {
-  // Deterministic pseudo-progress derived from the book id (works for any id format)
-  const idHash = Array.from(String(book._id)).reduce(
-    (sum, char) => sum + char.charCodeAt(0),
-    0,
-  );
-  const displayProgress = idHash % 100;
   const [imageLoaded, setImageLoaded] = useState(false);
 
   return (
@@ -29,13 +24,14 @@ export default function BookCard({ book }: BookCardProps) {
         >
           {!imageLoaded && (
             <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
-              <TailChase size="28" speed="1.75" color="currentColor" />
+              <TailChase size="28" speed="1.75" color="#757575" />
             </div>
           )}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={book.coverURL}
             alt={book.title}
+            width={96}
+            height={144}
             onLoad={() => setImageLoaded(true)}
             className={`w-24 h-36 object-cover rounded shadow-md transform hover:scale-105 transition-transform duration-200 ${
               imageLoaded ? "opacity-100" : "opacity-0"
@@ -51,16 +47,6 @@ export default function BookCard({ book }: BookCardProps) {
       </div>
 
       <div>
-        {/* Progress Track */}
-        <div className="mt-2">
-          <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-            <div
-              className="h-full bg-sky-600 rounded-full"
-              style={{ width: `${displayProgress}%` }}
-            />
-          </div>
-        </div>
-
         {/* Persona Badge */}
         <div className="mt-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1 bg-muted border border-border px-2.5 py-1 rounded-full font-medium">

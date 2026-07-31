@@ -5,12 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import logo from "@/app/assets/bookified-logo-64.png";
+import logo from "@/app/assets/bookified-logo-2x.png";
 import { SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
 
 const navItems = [
   { label: "Library", href: "/library" },
   { label: "Add New", href: "/books/new" },
+  { label: "Stats", href: "/stats" },
+  { label: "Pricing", href: "/pricing" },
   // { label: "About", href: "/about" },
   // { label: "Get Started", href: "/get-started" },
 ];
@@ -27,8 +29,9 @@ const Navbar = () => {
           <Image
             src={logo}
             alt="BookTalk logo"
-            width={48}
-            height={48}
+            width={40}
+            height={40}
+            style={{ width: "40px", height: "40px" }}
             className="object-contain"
           />
           <span className="font-semibold text-md text-gray-900">

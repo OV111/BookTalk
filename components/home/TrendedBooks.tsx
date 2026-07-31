@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
 import BookCard from "./BookCard";
 import { trendingBooks } from "@/lib/constants";
 
@@ -7,7 +8,17 @@ const TrendedBooks = () => {
 
   return (
     <section className="mb-6">
-      <h2 className="text-xl text-bold mb-4">Trending books</h2>
+      <div className="flex justify-between mb-4">
+        <h2 className="text-xl font-semibold">Trending books</h2>
+
+        <div className="relative">
+          <input
+            placeholder="Search books"
+            className="pl-9 px-3 py-2 border rounded-xl"
+          />
+          <Search size={16} className="absolute left-3 top-3 text-gray-400" />
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {books.map((book) => (

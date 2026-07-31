@@ -204,49 +204,50 @@ export const sampleBooks: Book[] = [
 ];
 
 export const trendingBooks: Book[] = sampleBooks.filter(
-  (book) => book.trending
+  (book) => book.trending,
 );
 
 export const recommendedBooks: Book[] = sampleBooks.filter(
-  (book) => book.recommended
+  (book) => book.recommended,
 );
 
 export const voices = [
   {
-    id: "dave",
-    label: "Dave",
-    desc: "Young male, British-Essex, casual & conversational",
-    elevenLabsVoiceId: "", // TODO: paste real voice ID from your ElevenLabs Voice Library
+    id: "adam",
+    label: "Adam",
+    desc: "Engaging, Friendly and Bright",
+    elevenLabsVoiceId: "s3TPKV1kjDlVtZbl4Ksh",
   },
   {
-    id: "daniel",
-    label: "Daniel",
-    desc: "Middle-aged male, British, authoritative but warm",
-    elevenLabsVoiceId: "",
+    id: "jessica",
+    label: "Jessica Anne Bogart",
+    desc: "Chatty and Friendly",
+    elevenLabsVoiceId: "g6xIsTj2HwM6VR4iXFCw",
+  },
+  {
+    id: "elise",
+    label: "Elise",
+    desc: "Warm, Natural and Engaging",
+    elevenLabsVoiceId: "EST9Ui6982FZPSi7gCHi",
   },
   {
     id: "chris",
-    label: "Chris",
-    desc: "Male, casual & easy-going",
-    elevenLabsVoiceId: "",
+    label: "Chris Anthony",
+    desc: "Natural, Conversational, Grounded and Friendly male voice.",
+    elevenLabsVoiceId: "uKGPYP2uuyRQv8SeFre0",
   },
   {
-    id: "rachel",
-    label: "Rachel",
-    desc: "Young female, American, calm & clear",
-    elevenLabsVoiceId: "",
-  },
-  {
-    id: "sarah",
-    label: "Sarah",
-    desc: "Young female, American, soft & approachable",
-    elevenLabsVoiceId: "",
+    id: "monika",
+    label: "Monika Sogam",
+    desc: "Numbers & Data Voice Bot",
+    elevenLabsVoiceId: "C3aqZfd4M0h7Ys5tWGIS",
   },
 ];
 
-export const DEFAULT_VOICE = "rachel";
+export const DEFAULT_VOICE = "adam";
 
 export const ASSISTANT_ID = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID ?? "";
 
 export const getVoiceById = (id: string) =>
-  voices.find((v) => v.id === id) ?? voices.find((v) => v.id === DEFAULT_VOICE)!;
+  voices.find((v) => v.id === id) ??
+  voices.find((v) => v.id === DEFAULT_VOICE)!;

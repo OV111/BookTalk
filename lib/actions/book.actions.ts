@@ -7,8 +7,10 @@ import { generateSlug, serializeData } from "@/lib/utils";
 import BookSegment from "@/database/models/book-segment.model";
 import { auth } from "@clerk/nextjs/server";
 import { getUserPlan } from "@/lib/subscription.server";
+import { reconcileSubscription } from "@/lib/subscription-reconcile.server";
 import { PLAN_LIMITS } from "@/lib/subscription-constants";
 import { generateEmbedding, generateEmbeddings } from "@/lib/embeddings";
+import { generateBookDescription } from "@/lib/llm";
 import mongoose from "mongoose";
 
 export const getBookBySlug = async (slug: string) => {
@@ -19,6 +21,30 @@ export const getBookBySlug = async (slug: string) => {
     return { success: true, data: serializeData(book) };
   } catch (e) {
     return { success: false, error: String(e) };
+  }
+};
+
+export const getBookDescription = async (
+  bookId: string,
+  title: string,
+  author: string,
+) => {
+  try {
+    await connectToDatabase();
+    const openingSegments = await BookSegment.find({ bookId })
+      .sort({ segmentIndex: 1 })
+      .limit(3)
+      .lean();
+
+    const description = await generateBookDescription(
+      title,
+      author,
+      openingSegments.map((s) => s.content),
+    );
+    return { success: true, data: description };
+  } catch (e) {
+    console.error("[getBookDescription] failed:", e);
+    return { success: false, error: String(e), data: "" };
   }
 };
 
@@ -75,6 +101,10 @@ export const createBook = async (data: CreateBook) => {
         alreadyExists: true,
       };
     }
+
+    // Self-heal a missed webhook before the limit check runs, so a user
+    // whose plan changed doesn't get stuck on stale Clerk-cached metadata.
+    await reconcileSubscription();
 
     const plan = await getUserPlan();
     const limits = PLAN_LIMITS[plan];

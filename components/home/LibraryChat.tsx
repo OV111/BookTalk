@@ -4,11 +4,11 @@ import { useState, useRef, useEffect } from "react";
 import { Send } from "lucide-react";
 
 interface Source {
-  _id: string;
-  content: string;
+  _id?: string;
+  content?: string;
   pageNumber?: number;
   segmentIndex: number;
-  bookId: string;
+  bookId?: string;
 }
 
 interface Message {
@@ -17,8 +17,14 @@ interface Message {
   sources?: Source[];
 }
 
-export default function LibraryChat({ bookId }: { bookId?: string }) {
-  const [messages, setMessages] = useState<Message[]>([]);
+export default function LibraryChat({
+  bookId,
+  initialMessages = [],
+}: {
+  bookId?: string;
+  initialMessages?: Message[];
+}) {
+  const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -69,7 +75,7 @@ export default function LibraryChat({ bookId }: { bookId?: string }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="bg-white rounded-xl p-4 min-h-[200px] max-h-[400px] overflow-y-auto flex flex-col gap-3">
+      <div className="bg-white rounded-xl p-4 min-h-[140px] max-h-[400px] overflow-y-auto flex flex-col gap-3">
         {messages.length === 0 && (
           <p className="text-sm text-gray-400 text-center mt-8">
             {bookId
@@ -125,7 +131,7 @@ export default function LibraryChat({ bookId }: { bookId?: string }) {
         <button
           onClick={send}
           disabled={loading || !input.trim()}
-          className="bg-sky-600 text-white px-4 rounded-xl flex items-center gap-2 disabled:opacity-50"
+          className="cursor-pointer bg-sky-600 text-white px-4 rounded-xl flex items-center gap-2 disabled:opacity-50"
         >
           <Send size={16} />
           Send

@@ -1,6 +1,10 @@
+import { auth } from "@clerk/nextjs/server";
 import type { Plan } from "@/lib/subscription-constants";
 
-// No billing system yet — everyone is on the free plan for now.
 export const getUserPlan = async (): Promise<Plan> => {
-  return "free";
+  const { sessionClaims } = await auth();
+  const plan = (sessionClaims?.publicMetadata as { plan?: Plan } | undefined)
+    ?.plan;
+
+  return plan === "standard" || plan === "pro" ? plan : "free";
 };

@@ -5,7 +5,7 @@ import globe from "@/app/assets/globe_illustration.png";
 
 export default function Hero() {
   return (
-    <section className="mb-8">
+    <section className="mb-6">
       <div
         style={{ backgroundColor: "#F3E3C5" }}
         className="rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6"
@@ -34,6 +34,7 @@ export default function Hero() {
               src={globe}
               alt="Globe and books illustration"
               fill
+              sizes="(min-width: 768px) 320px, 256px"
               className="object-contain"
               priority
             />
