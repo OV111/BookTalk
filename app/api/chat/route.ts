@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { searchBookSegments } from "@/lib/actions/book.actions";
+import {
+  searchBookSegments,
+  searchAllUserSegments,
+} from "@/lib/actions/book.actions";
 import { saveMessage } from "@/lib/actions/message.actions";
 import { generateAnswer } from "@/lib/llm";
 
@@ -15,11 +18,13 @@ export async function POST(req: NextRequest) {
     if (!question?.trim()) {
       return NextResponse.json({ error: "Question is required" }, { status: 400 });
     }
-    if (!bookId) {
-      return NextResponse.json({ error: "bookId is required" }, { status: 400 });
-    }
 
-    const searchResult = await searchBookSegments(bookId, question, 5);
+    // bookId present -> chat scoped to one book (persisted to history).
+    // bookId absent -> library-wide search across all of the user's books.
+    const searchResult = bookId
+      ? await searchBookSegments(bookId, question, 5)
+      : await searchAllUserSegments(userId, question, 5);
+
     if (!searchResult.success) {
       return NextResponse.json({ error: "Search failed" }, { status: 500 });
     }
@@ -30,16 +35,18 @@ export async function POST(req: NextRequest) {
       sources.map((s: { content: string }) => s.content),
     );
 
-    await saveMessage(bookId, "user", question);
-    await saveMessage(
-      bookId,
-      "assistant",
-      answer,
-      sources.map((s: { segmentIndex: number; pageNumber?: number }) => ({
-        segmentIndex: s.segmentIndex,
-        pageNumber: s.pageNumber,
-      })),
-    );
+    if (bookId) {
+      await saveMessage(bookId, "user", question);
+      await saveMessage(
+        bookId,
+        "assistant",
+        answer,
+        sources.map((s: { segmentIndex: number; pageNumber?: number }) => ({
+          segmentIndex: s.segmentIndex,
+          pageNumber: s.pageNumber,
+        })),
+      );
+    }
 
     return NextResponse.json({ answer, sources });
   } catch (e) {

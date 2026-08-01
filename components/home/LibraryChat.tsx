@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Send } from "lucide-react";
+import MarkdownMessage from "./MarkdownMessage";
 
 interface Source {
   _id?: string;
@@ -9,6 +10,7 @@ interface Source {
   pageNumber?: number;
   segmentIndex: number;
   bookId?: string;
+  bookTitle?: string;
 }
 
 interface Message {
@@ -75,7 +77,7 @@ export default function LibraryChat({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="bg-white rounded-xl p-4 min-h-[140px] max-h-[400px] overflow-y-auto flex flex-col gap-3">
+      <div className="bg-white rounded-xl p-4 min-h-[140px] max-h-[400px] overflow-y-auto overflow-x-hidden flex flex-col gap-3 scrollbar-thin">
         {messages.length === 0 && (
           <p className="text-sm text-gray-400 text-center mt-8">
             {bookId
@@ -87,19 +89,23 @@ export default function LibraryChat({
         {messages.map((msg, i) => (
           <div key={i} className={`flex flex-col gap-1 ${msg.role === "user" ? "items-end" : "items-start"}`}>
             <div
-              className={`max-w-[85%] rounded-xl px-4 py-2 text-sm whitespace-pre-wrap ${
+              className={`max-w-[85%] rounded-xl px-4 py-2 ${
                 msg.role === "user"
                   ? "bg-sky-600 text-white"
                   : "bg-gray-100 text-gray-800"
               }`}
             >
-              {msg.content}
+              <MarkdownMessage
+                content={msg.content}
+                tone={msg.role === "user" ? "user" : "assistant"}
+              />
             </div>
 
             {msg.sources && msg.sources.length > 0 && (
               <div className="flex flex-col gap-1 max-w-[85%] mt-1">
                 {msg.sources.map((src, j) => (
                   <div key={j} className="text-xs text-gray-400 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1">
+                    {src.bookTitle && <span className="font-medium text-gray-500">{src.bookTitle} · </span>}
                     {src.pageNumber ? `Page ${src.pageNumber}` : `Segment ${src.segmentIndex + 1}`}
                   </div>
                 ))}

@@ -6,8 +6,8 @@ export default async function NewBook() {
   await auth.protect();
 
   return (
-    <main className="wrapper">
-      <div className="mx-auto max-w-[800px] space-y-10">
+    <main className="">
+      <div className="mx-auto max-w-4xl space-y-10">
         <section className="flex flex-col gap-4">
           <h1 className="text-2xl font-semibold text-center text-[#aa7b38]">
             Add a New Book

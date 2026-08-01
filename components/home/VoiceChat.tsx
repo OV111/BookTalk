@@ -2,6 +2,7 @@
 
 import { Mic, Square, Loader2 } from "lucide-react";
 import { useVapi } from "@/hooks/useVapi";
+import MarkdownMessage from "./MarkdownMessage";
 
 interface Book {
   _id: string;
@@ -67,16 +68,24 @@ export default function VoiceChat({ book }: { book: Book }) {
       )}
 
       {messages.length > 0 && (
-        <div className="flex flex-col gap-2 max-h-64 overflow-y-auto bg-muted rounded-xl p-4">
+        <div className="flex flex-col gap-3 max-h-64 overflow-y-auto overflow-x-hidden bg-muted rounded-xl p-4 scrollbar-thin">
           {messages.map((m, i) => (
             <div
               key={i}
-              className={`text-sm ${m.role === "user" ? "text-right" : "text-left"}`}
+              className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
             >
-              <span className="font-medium">
-                {m.role === "user" ? "You" : "Assistant"}:{" "}
-              </span>
-              {m.content}
+              <div
+                className={`max-w-[85%] rounded-xl px-4 py-2 ${
+                  m.role === "user"
+                    ? "bg-sky-600 text-white"
+                    : "bg-gray-100 text-gray-800"
+                }`}
+              >
+                <MarkdownMessage
+                  content={m.content}
+                  tone={m.role === "user" ? "user" : "assistant"}
+                />
+              </div>
             </div>
           ))}
         </div>

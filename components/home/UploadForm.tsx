@@ -218,20 +218,26 @@ const UploadForm: React.FC = () => {
   return (
     <form
       ref={formRef}
-      className="font-serif text-[#6b4a2a] max-w-190 mx-auto flex flex-col gap-8 mb-14"
+      className="font-serif text-[#6b4a2a] w-full flex flex-col gap-6 sm:gap-8 mb-14 p-4 sm:p-10 rounded-2xl border border-[#6b4a2a]/10 bg-white/70 shadow-[0_10px_40px_rgba(107,74,42,0.06)] backdrop-blur-sm"
       aria-label="Book upload form"
       onSubmit={onSubmit}
     >
       {/* PDF Dropzone */}
       <div className="flex flex-col">
-        <label className="text-sm mb-2 text-[#6b4a2a]">Book PDF File</label>
-        <label className="flex flex-col items-center gap-4 p-5 rounded-xl border-2 border-dashed border-[#6b4a2a]/25 bg-linear-to-b from-[#fffaf5]/60 to-[#fffaf5]/40 cursor-pointer transition-colors hover:border-[#6b4a2a]/45">
-          <Upload />
+        <label className="text-sm font-semibold mb-2 text-[#6b4a2a]">
+          Book PDF File
+        </label>
+        <label className="flex flex-col items-center gap-3 p-5 sm:p-8 rounded-xl border-2 border-dashed border-[#6b4a2a]/25 bg-linear-to-b from-[#fffaf5]/60 to-[#fffaf5]/40 cursor-pointer transition-colors hover:border-[#aa7b38]/60 hover:bg-[#fff5eb]/60">
+          <div className="p-3 rounded-full bg-[#6b4a2a]/8">
+            <Upload size={22} />
+          </div>
           <div className="flex flex-col text-center">
             <div className="font-semibold text-base">Click to upload PDF</div>
             <div className="text-sm text-[#9b8b80]">PDF file (max 50MB)</div>
             {pdfName && (
-              <div className="mt-2 text-sm text-[#6b4a2a]">{pdfName}</div>
+              <div className="mt-2 text-sm font-medium text-[#aa7b38] truncate max-w-70">
+                {pdfName}
+              </div>
             )}
           </div>
           <input
@@ -246,68 +252,71 @@ const UploadForm: React.FC = () => {
 
       {/* Cover Image (optional) */}
       <div className="flex flex-col">
-        <label className="text-sm mb-2 text-[#6b4a2a]">
-          Cover Image (Optional)
+        <label className="text-sm font-semibold mb-2 text-[#6b4a2a]">
+          Cover Image <span className="font-normal text-[#9b8b80]">(Optional)</span>
         </label>
-        <div className="flex">
-          <label className="flex flex-col items-center justify-center gap-1 p-4 w-full h-35 rounded-[10px] border-2 border-dashed border-[#6b4a2a]/25 bg-linear-to-b from-[#fffaf5]/60 to-[#fffaf5]/40 text-[#6b4a2a] cursor-pointer transition-colors hover:border-[#6b4a2a]/30">
-            {coverPreview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={coverPreview}
-                alt="Cover preview"
-                className="max-w-full max-h-full object-cover rounded-lg"
-              />
-            ) : (
-              <>
-                <ImageIcon
-                  size={32}
-                  color="#6b4a2a"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <div className="font-semibold">Click to upload cover image</div>
-                <div className="text-sm text-[#9b8b80]">
-                  Leave empty to auto-generate from PDF
-                </div>
-              </>
-            )}
-            <input
-              ref={coverInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleCoverChange}
-              className="hidden"
+        <label className="flex flex-col items-center justify-center gap-1 p-4 w-full h-36 rounded-xl border-2 border-dashed border-[#6b4a2a]/25 bg-linear-to-b from-[#fffaf5]/60 to-[#fffaf5]/40 text-[#6b4a2a] cursor-pointer transition-colors hover:border-[#aa7b38]/60 hover:bg-[#fff5eb]/60 overflow-hidden">
+          {coverPreview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={coverPreview}
+              alt="Cover preview"
+              className="max-w-full max-h-full object-cover rounded-lg"
             />
+          ) : (
+            <>
+              <ImageIcon
+                size={28}
+                color="#6b4a2a"
+                strokeWidth={1.5}
+                aria-hidden
+              />
+              <div className="font-semibold">Click to upload cover image</div>
+              <div className="text-sm text-[#9b8b80]">
+                Leave empty to auto-generate from PDF
+              </div>
+            </>
+          )}
+          <input
+            ref={coverInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleCoverChange}
+            className="hidden"
+          />
+        </label>
+      </div>
+
+      {/* Title + Author */}
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="flex flex-col">
+          <label className="text-sm font-semibold mb-2 text-[#6b4a2a]">
+            Title
           </label>
+          <input
+            className="px-4 py-3 rounded-lg border border-[#6b4a2a]/15 bg-white text-[#6b4a2a] font-serif transition-colors focus:outline-none focus:border-[#aa7b38] focus:ring-2 focus:ring-[#aa7b38]/15"
+            placeholder="ex: Rich Dad Poor Dad"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
         </div>
-      </div>
 
-      {/* Title */}
-      <div className="flex flex-col">
-        <label className="text-sm mb-2 text-[#6b4a2a]">Title</label>
-        <input
-          className="px-4 py-3 rounded-lg border border-[#6b4a2a]/12 bg-white/90 text-[#6b4a2a] font-serif transition-colors focus:outline-none focus:border-[#6b4a2a]"
-          placeholder="ex: Rich Dad Poor Dad"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </div>
-
-      {/* Author */}
-      <div className="flex flex-col">
-        <label className="text-sm mb-2 text-[#6b4a2a]">Author Name</label>
-        <input
-          className="px-4 py-3 rounded-lg border border-[#6b4a2a]/12 bg-white/90 text-[#6b4a2a] font-serif transition-colors focus:outline-none focus:border-[#6b4a2a]"
-          placeholder="ex: Robert Kiyosaki"
-          value={author}
-          onChange={(e) => setAuthor(e.target.value)}
-        />
+        <div className="flex flex-col">
+          <label className="text-sm font-semibold mb-2 text-[#6b4a2a]">
+            Author Name
+          </label>
+          <input
+            className="px-4 py-3 rounded-lg border border-[#6b4a2a]/15 bg-white text-[#6b4a2a] font-serif transition-colors focus:outline-none focus:border-[#aa7b38] focus:ring-2 focus:ring-[#aa7b38]/15"
+            placeholder="ex: Robert Kiyosaki"
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+          />
+        </div>
       </div>
 
       {/* Voice selector */}
       <div className="flex flex-col">
-        <label className="text-sm mb-2 text-[#6b4a2a]">
+        <label className="text-sm font-semibold mb-2 text-[#6b4a2a]">
           Choose Assistant Voice
         </label>
         <div
@@ -320,8 +329,8 @@ const UploadForm: React.FC = () => {
               key={v.id}
               className={`p-3 rounded-[10px] border cursor-pointer transition-all bg-linear-to-b from-[#fffaf5]/70 to-[#fffaf5]/30 ${
                 voice === v.id
-                  ? "border-[#6b4a2a] shadow-[0_6px_18px_rgba(107,74,42,0.08)] from-[#fff5eb]/95 to-[#fff5eb]/90"
-                  : "border-[#6b4a2a]/8"
+                  ? "border-[#aa7b38] shadow-[0_6px_18px_rgba(107,74,42,0.1)] from-[#fff5eb]/95 to-[#fff5eb]/90"
+                  : "border-[#6b4a2a]/8 hover:border-[#6b4a2a]/20"
               }`}
             >
               <input
@@ -339,15 +348,13 @@ const UploadForm: React.FC = () => {
         </div>
       </div>
 
-      <div className="">
-        <button
-          type="submit"
-          className="bg-[#6b4a2a] w-full text-white px-5 py-3 rounded-[10px] border-none cursor-pointer font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "Uploading..." : "Begin Synthesis"}
-        </button>
-      </div>
+      <button
+        type="submit"
+        className="bg-[#6b4a2a] w-full text-white px-5 py-3.5 rounded-[10px] border-none cursor-pointer font-bold tracking-wide transition-opacity hover:opacity-90 disabled:opacity-50"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "Uploading..." : "Begin Synthesis"}
+      </button>
     </form>
   );
 };

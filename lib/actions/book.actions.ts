@@ -202,3 +202,51 @@ export const searchBookSegments = async (
     return { success: false, error: String(e), data: [] };
   }
 };
+
+export const searchAllUserSegments = async (
+  clerkId: string,
+  query: string,
+  limit: number = 5,
+) => {
+  try {
+    await connectToDatabase();
+
+    const queryEmbedding = await generateEmbedding(query);
+
+    const results = await BookSegment.aggregate([
+      {
+        $vectorSearch: {
+          index: "booktalk",
+          path: "embedding",
+          queryVector: queryEmbedding,
+          filter: { clerkId },
+          numCandidates: 100,
+          limit,
+        },
+      },
+      {
+        $lookup: {
+          from: "books",
+          localField: "bookId",
+          foreignField: "_id",
+          as: "book",
+        },
+      },
+      {
+        $project: {
+          content: 1,
+          pageNumber: 1,
+          segmentIndex: 1,
+          bookId: 1,
+          bookTitle: { $arrayElemAt: ["$book.title", 0] },
+          score: { $meta: "vectorSearchScore" },
+        },
+      },
+    ]);
+
+    return { success: true, data: results };
+  } catch (e) {
+    console.error("[searchAllUserSegments] failed:", e);
+    return { success: false, error: String(e), data: [] };
+  }
+};

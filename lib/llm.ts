@@ -23,7 +23,9 @@ export async function generateAnswer(
     return "I couldn't find anything relevant to that question in this book.";
   }
 
-  const context = contextSegments.join("\n\n---\n\n");
+  const context = contextSegments
+    .map((segment, i) => `Excerpt ${i + 1}:\n${segment}`)
+    .join("\n\n---\n\n");
 
   const response = await getClient().chatCompletion({
     model: CHAT_MODEL,
@@ -32,12 +34,16 @@ export async function generateAnswer(
       {
         role: "system",
         content:
-          "You are a helpful assistant answering questions about a specific book, using only the excerpts provided. " +
-          "If the excerpts don't contain the answer, say so honestly instead of making something up.",
+          "You are a knowledgeable assistant discussing a specific book with the reader. " +
+          "Answer using only the numbered excerpts provided below — do not use outside knowledge. " +
+          'When you reference a claim, mention which excerpt it came from (e.g. "in excerpt 2"). ' +
+          "If the excerpts don't contain the answer, say so plainly instead of guessing. " +
+          "Format your response in Markdown where it improves readability — use lists for multiple points, " +
+          "**bold** for key terms, and short paragraphs. Don't overuse formatting for a one-line answer.",
       },
       {
         role: "user",
-        content: `Book excerpts:\n${context}\n\nQuestion: ${question}`,
+        content: `Excerpts:\n${context}\n\nQuestion: ${question}`,
       },
     ],
     max_tokens: 400,

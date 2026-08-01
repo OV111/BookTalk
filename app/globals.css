@@ -134,6 +134,20 @@
     @apply max-w-7xl mx-auto px-6;
   }
 
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--muted-foreground);
+    border-radius: 9999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
   /* Warm background variants — use these instead of flat
      `bg-background` where a section needs more depth (hero,
      the "library" landing area, empty states). */

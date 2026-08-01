@@ -1,9 +1,12 @@
 export type Plan = "free" | "standard" | "pro";
 
 export const PLAN_LIMITS: Record<Plan, { maxBooks: number }> = {
-  free: { maxBooks: 5 },
-  standard: { maxBooks: 25 },
+  free: { maxBooks: Infinity },
+  standard: { maxBooks: Infinity },
   pro: { maxBooks: Infinity },
+  // free: { maxBooks: 5 },
+  // standard: { maxBooks: 25 },
+  // pro: { maxBooks: Infinity },
 };
 
 export const PLAN_PRICE_ENV: Record<Exclude<Plan, "free">, string> = {
