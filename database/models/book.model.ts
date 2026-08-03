@@ -21,6 +21,8 @@ const BookSchema = new Schema<IBook>(
     coverBlobKey: { type: String },
     fileSize: { type: Number, required: true },
     totalSegments: { type: Number, default: 0 },
+    viewCount: { type: Number, default: 0 },
+    isTrending: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

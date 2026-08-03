@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@clerk/nextjs/server", () => ({
-  auth: vi.fn(),
+vi.mock("next/headers", () => ({
+  headers: vi.fn().mockResolvedValue(new Headers()),
+}));
+
+vi.mock("@/lib/auth", () => ({
+  auth: { api: { getSession: vi.fn() } },
 }));
 
 vi.mock("@/database/mongoose", () => ({
@@ -45,7 +49,7 @@ vi.mock("@/lib/llm", () => ({
   generateBookDescription: vi.fn(),
 }));
 
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import Book from "@/database/models/book.model";
 import BookSegment from "@/database/models/book-segment.model";
 import { getUserPlan } from "@/lib/subscription.server";
@@ -153,7 +157,7 @@ describe("createBook", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("returns Unauthorized when there is no signed-in user", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: null } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue(null as never);
 
     const result = await createBook(baseBookData);
 
@@ -161,7 +165,9 @@ describe("createBook", () => {
   });
 
   it("returns Unauthorized when the signed-in user doesn't match clerkId", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "someone_else" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "someone_else" },
+    } as never);
 
     const result = await createBook(baseBookData);
 
@@ -169,7 +175,9 @@ describe("createBook", () => {
   });
 
   it("short-circuits with alreadyExists when the slug is taken", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Book.findOne).mockReturnValue({
       maxTimeMS: () => ({ lean: () => Promise.resolve({ slug: "dune" }) }),
     } as never);
@@ -185,7 +193,9 @@ describe("createBook", () => {
   });
 
   it("blocks creation once the plan's book limit is reached", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Book.findOne).mockReturnValue({
       maxTimeMS: () => ({ lean: () => Promise.resolve(null) }),
     } as never);
@@ -205,7 +215,9 @@ describe("createBook", () => {
   });
 
   it("creates the book when under the plan limit", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Book.findOne).mockReturnValue({
       maxTimeMS: () => ({ lean: () => Promise.resolve(null) }),
     } as never);
@@ -229,7 +241,9 @@ describe("createBook", () => {
   });
 
   it("allows unlimited books on the pro plan", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Book.findOne).mockReturnValue({
       maxTimeMS: () => ({ lean: () => Promise.resolve(null) }),
     } as never);
@@ -247,7 +261,9 @@ describe("createBook", () => {
   });
 
   it("returns an error result when the database throws", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Book.findOne).mockImplementation(() => {
       throw new Error("db down");
     });

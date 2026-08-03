@@ -1,6 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import Book from "@/database/models/book.model";
 import BookSegment from "@/database/models/book-segment.model";
 import VoiceSession from "@/database/models/voice-session.model";
@@ -9,7 +10,8 @@ import { serializeData } from "@/lib/utils";
 
 export const getUserStats = async () => {
   try {
-    const { userId } = await auth();
+    const session = await auth.api.getSession({ headers: await headers() });
+    const userId = session?.user?.id;
     if (!userId) return { success: false, error: "Unauthorized" };
 
     await connectToDatabase();

@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import BookCard from "./BookCard";
-import { trendingBooks } from "@/lib/constants";
+import { getTrendingBooks } from "@/lib/actions/book.actions";
 
-const TrendedBooks = () => {
-  const books = trendingBooks.slice(0, 8);
+const TrendedBooks = async () => {
+  const result = await getTrendingBooks(8);
+  const books = result.data ?? [];
+
+  if (books.length === 0) return null;
 
   return (
     <section className="mb-6">

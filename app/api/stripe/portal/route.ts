@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import { stripe } from "@/lib/stripe";
 
 export async function POST() {
-  const { userId, sessionClaims } = await auth();
-  if (!userId) {
+  const authSession = await auth.api.getSession({ headers: await headers() });
+  if (!authSession?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const customerId = (
-    sessionClaims?.publicMetadata as { stripeCustomerId?: string } | undefined
-  )?.stripeCustomerId;
+  const customerId = authSession.user.stripeCustomerId;
 
   if (!customerId) {
     return NextResponse.json(

@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@clerk/nextjs/server", () => ({
-  auth: vi.fn(),
+vi.mock("next/headers", () => ({
+  headers: vi.fn().mockResolvedValue(new Headers()),
+}));
+
+vi.mock("@/lib/auth", () => ({
+  auth: { api: { getSession: vi.fn() } },
 }));
 
 vi.mock("@/database/mongoose", () => ({
@@ -20,7 +24,7 @@ vi.mock("@/database/models/voice-session.model", () => ({
   default: { aggregate: vi.fn() },
 }));
 
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import Book from "@/database/models/book.model";
 import BookSegment from "@/database/models/book-segment.model";
 import VoiceSession from "@/database/models/voice-session.model";
@@ -32,7 +36,7 @@ describe("getUserStats", () => {
   });
 
   it("returns Unauthorized when there is no signed-in user", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: null } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue(null as never);
 
     const result = await getUserStats();
 
@@ -40,7 +44,9 @@ describe("getUserStats", () => {
   });
 
   it("aggregates stats scoped to the signed-in user", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Book.countDocuments).mockResolvedValue(3 as never);
     vi.mocked(BookSegment.countDocuments).mockResolvedValue(42 as never);
     vi.mocked(Book.aggregate).mockResolvedValue([
@@ -82,7 +88,9 @@ describe("getUserStats", () => {
   });
 
   it("defaults voice stats to zero when the user has no sessions", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Book.countDocuments).mockResolvedValue(0 as never);
     vi.mocked(BookSegment.countDocuments).mockResolvedValue(0 as never);
     vi.mocked(Book.aggregate).mockResolvedValue([] as never);
@@ -106,7 +114,9 @@ describe("getUserStats", () => {
   });
 
   it("returns an error result when the database call throws", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Book.countDocuments).mockRejectedValue(new Error("db down"));
 
     const result = await getUserStats();

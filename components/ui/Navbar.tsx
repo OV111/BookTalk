@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/app/assets/bookified-logo-2x.png";
-import { SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
+import UserMenu from "@/components/ui/UserMenu";
 
 const navItems = [
   { label: "Library", href: "/library" },
@@ -62,28 +62,11 @@ const Navbar = () => {
               </Link>
             );
           })}
-          <Show when="signed-out">
-            <SignInButton>
-              <button className="nav-link-base text-muted-foreground cursor-pointer hover:text-foreground">
-                Get Started
-              </button>
-            </SignInButton>
-
-            {/* <SignUpButton>
-                <button className="nav-link-base text-muted-foreground cursor-pointer hover:text-foreground">
-                  Sign up
-                </button>
-              </SignUpButton> */}
-          </Show>
-          <Show when="signed-in">
-            <UserButton />
-          </Show>
+          <UserMenu />
         </nav>
 
         <div className="flex md:hidden items-center gap-3">
-          <Show when="signed-in">
-            <UserButton />
-          </Show>
+          <UserMenu />
           <button
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             onClick={() => setMobileOpen((open) => !open)}
@@ -118,16 +101,6 @@ const Navbar = () => {
                 </Link>
               );
             })}
-            <Show when="signed-out">
-              <SignInButton>
-                <button
-                  onClick={() => setMobileOpen(false)}
-                  className="nav-link-base py-2 text-left text-muted-foreground cursor-pointer hover:text-foreground"
-                >
-                  Get Started
-                </button>
-              </SignInButton>
-            </Show>
           </div>
         </nav>
       )}

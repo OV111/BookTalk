@@ -1,4 +1,5 @@
-import { auth } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import Hero from "@/components/home/Hero";
 import ContinueReading from "@/components/home/ContinueReading";
 import RecentBooks from "@/components/home/RecentBooks";
@@ -8,7 +9,8 @@ import { getBooksByUser } from "@/lib/actions/book.actions";
 import { Book } from "@/lib/constants";
 
 export default async function Home() {
-  const { userId } = await auth();
+  const session = await auth.api.getSession({ headers: await headers() });
+  const userId = session?.user?.id;
 
   let books: Book[] = [];
   if (userId) {

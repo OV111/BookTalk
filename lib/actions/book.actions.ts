@@ -5,7 +5,8 @@ import Book from "@/database/models/book.model";
 import { connectToDatabase } from "@/database/mongoose";
 import { generateSlug, serializeData } from "@/lib/utils";
 import BookSegment from "@/database/models/book-segment.model";
-import { auth } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import { getUserPlan } from "@/lib/subscription.server";
 import { reconcileSubscription } from "@/lib/subscription-reconcile.server";
 import { PLAN_LIMITS } from "@/lib/subscription-constants";
@@ -48,6 +49,31 @@ export const getBookDescription = async (
   }
 };
 
+export const incrementBookView = async (bookId: string) => {
+  try {
+    await connectToDatabase();
+    await Book.findByIdAndUpdate(bookId, { $inc: { viewCount: 1 } });
+    return { success: true };
+  } catch (e) {
+    console.error("[incrementBookView] failed:", e);
+    return { success: false, error: String(e) };
+  }
+};
+
+export const getTrendingBooks = async (limit: number = 8) => {
+  try {
+    await connectToDatabase();
+    const books = await Book.find({ isTrending: true })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .lean();
+    return { success: true, data: serializeData(books) };
+  } catch (e) {
+    console.error("[getTrendingBooks] failed:", e);
+    return { success: false, error: String(e), data: [] };
+  }
+};
+
 export const getBooksByUser = async (clerkId: string) => {
   try {
     await connectToDatabase();
@@ -84,7 +110,8 @@ export const checkBookExists = async (title: string) => {
 
 export const createBook = async (data: CreateBook) => {
   try {
-    const { userId } = await auth();
+    const session = await auth.api.getSession({ headers: await headers() });
+    const userId = session?.user?.id;
     if (!userId || userId !== data.clerkId) {
       return { success: false, error: "Unauthorized" };
     }

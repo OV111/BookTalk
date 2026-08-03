@@ -12,6 +12,8 @@ export interface IBook extends Document {
   coverBlobKey?: string;
   fileSize: number;
   totalSegments: number;
+  viewCount: number;
+  isTrending: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

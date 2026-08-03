@@ -1,0 +1,32 @@
+[
+  {
+    "gutenbergId": 1342,
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "genre": "Literary Fiction"
+  },
+  {
+    "gutenbergId": 84,
+    "title": "Frankenstein",
+    "author": "Mary Shelley",
+    "genre": "Science Fiction"
+  },
+  {
+    "gutenbergId": 11,
+    "title": "Alice's Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "genre": "Fantasy"
+  },
+  {
+    "gutenbergId": 1661,
+    "title": "The Adventures of Sherlock Holmes",
+    "author": "Arthur Conan Doyle",
+    "genre": "Literary Fiction"
+  },
+  {
+    "gutenbergId": 345,
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "genre": "Literary Fiction"
+  }
+]

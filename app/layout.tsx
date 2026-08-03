@@ -1,4 +1,3 @@
-import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -31,11 +30,9 @@ export default function RootLayout({
       className={`${monaSans.variable} relative font-sans h-full`}
     >
       <body className="min-h-full flex flex-col">
-        <ClerkProvider>
-          <Navbar />
-          <PaymentFailedBanner />
-          {children}
-        </ClerkProvider>
+        <Navbar />
+        <PaymentFailedBanner />
+        {children}
         <Toaster />
       </body>
     </html>

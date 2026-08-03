@@ -1,10 +1,11 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { PLAN_PRICE_ENV, type Plan } from "@/lib/subscription-constants";
 
 export async function POST(req: Request) {
-  const { userId } = await auth();
+  const authSession = await auth.api.getSession({ headers: req.headers });
+  const userId = authSession?.user?.id;
   if (!userId)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

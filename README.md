@@ -13,7 +13,7 @@ Turn any PDF into an interactive AI conversation. Upload a book, and BookTalk in
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router) + React 19
-- [Clerk](https://clerk.com) — authentication
+- [Better Auth](https://www.better-auth.com) — authentication
 - [MongoDB Atlas](https://www.mongodb.com/atlas) + Mongoose — data storage and `$vectorSearch` for retrieval
 - [Vercel Blob](https://vercel.com/storage/blob) — PDF file storage
 - [Hugging Face Inference](https://huggingface.co/inference-api) — text embeddings
@@ -41,7 +41,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Clerk authentication |
+| `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL` | Better Auth authentication |
 | `MONGODB_URI` | MongoDB Atlas connection string |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob storage |
 | `HUGGINGFACE_API_KEY` | Embeddings for RAG search |

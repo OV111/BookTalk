@@ -1,8 +1,13 @@
-import { notFound } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import { ArrowLeft, BookOpen, Mic } from "lucide-react";
 import Link from "next/link";
-import { getBookBySlug, getBookDescription } from "@/lib/actions/book.actions";
+import {
+  getBookBySlug,
+  getBookDescription,
+  incrementBookView,
+} from "@/lib/actions/book.actions";
 import BookChat from "@/components/home/BookChat";
 import VoiceChat from "@/components/home/VoiceChat";
 
@@ -11,13 +16,15 @@ interface Props {
 }
 
 export default async function BookPage({ params }: Props) {
-  await auth.protect();
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) redirect("/sign-in");
   const { slug } = await params;
   const result = await getBookBySlug(slug);
 
   if (!result.success || !result.data) notFound();
 
   const book = result.data;
+  await incrementBookView(book._id);
   const descriptionResult = await getBookDescription(
     book._id,
     book.title,

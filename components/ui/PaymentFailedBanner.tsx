@@ -1,16 +1,11 @@
-import { auth } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
 export default async function PaymentFailedBanner() {
-  const { userId, sessionClaims } = await auth();
-  if (!userId) return null;
-
-  const paymentFailed = (
-    sessionClaims?.publicMetadata as { paymentFailed?: boolean } | undefined
-  )?.paymentFailed;
-
-  if (!paymentFailed) return null;
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user?.paymentFailed) return null;
 
   return (
     <div className="fixed top-12 inset-x-0 z-30 w-full bg-red-50 border-b border-red-200 text-red-800 text-sm">

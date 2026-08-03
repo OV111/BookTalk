@@ -1,9 +1,12 @@
 import React from "react";
-import { auth } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import UploadForm from "@/components/home/UploadForm";
 
 export default async function NewBook() {
-  await auth.protect();
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) redirect("/sign-in");
 
   return (
     <main className="">

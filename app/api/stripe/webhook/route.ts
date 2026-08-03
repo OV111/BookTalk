@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { stripe } from "@/lib/stripe";
-import { clerkClient } from "@clerk/nextjs/server";
+import { updateUserBilling } from "@/lib/auth";
 import Stripe from "stripe";
 import StripeEvent from "@/database/models/stripe-event.model";
 import { connectToDatabase } from "@/database/mongoose";
@@ -49,13 +49,13 @@ export async function POST(req: Request) {
     const plan = session.metadata?.plan;
 
     if (userId && plan) {
-      const client = await clerkClient();
-      await client.users.updateUserMetadata(userId, {
-        publicMetadata: {
-          plan,
-          stripeCustomerId: session.customer,
-          paymentFailed: false,
-        },
+      await updateUserBilling(userId, {
+        plan,
+        stripeCustomerId:
+          typeof session.customer === "string"
+            ? session.customer
+            : session.customer?.id,
+        paymentFailed: false,
       });
     }
   }
@@ -74,10 +74,7 @@ export async function POST(req: Request) {
         (subscription.status === "active" ||
           subscription.status === "trialing");
 
-      const client = await clerkClient();
-      await client.users.updateUserMetadata(userId, {
-        publicMetadata: { plan: isActive && plan ? plan : "free" },
-      });
+      await updateUserBilling(userId, { plan: isActive && plan ? plan : "free" });
     }
   }
 
@@ -111,11 +108,8 @@ export async function POST(req: Request) {
       : undefined;
 
     if (userId) {
-      const client = await clerkClient();
-      await client.users.updateUserMetadata(userId, {
-        publicMetadata: {
-          paymentFailed: event.type === "invoice.payment_failed",
-        },
+      await updateUserBilling(userId, {
+        paymentFailed: event.type === "invoice.payment_failed",
       });
     }
   }

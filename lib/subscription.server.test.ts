@@ -1,48 +1,52 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@clerk/nextjs/server", () => ({
-  auth: vi.fn(),
+vi.mock("next/headers", () => ({
+  headers: vi.fn().mockResolvedValue(new Headers()),
 }));
 
-import { auth } from "@clerk/nextjs/server";
+vi.mock("@/lib/auth", () => ({
+  auth: { api: { getSession: vi.fn() } },
+}));
+
+import { auth } from "@/lib/auth";
 import { getUserPlan } from "./subscription.server";
 
 describe("getUserPlan", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("defaults to free when there are no session claims", async () => {
-    vi.mocked(auth).mockResolvedValue({ sessionClaims: undefined } as never);
+  it("defaults to free when there is no session", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(null as never);
 
     expect(await getUserPlan()).toBe("free");
   });
 
-  it("defaults to free when publicMetadata has no plan", async () => {
-    vi.mocked(auth).mockResolvedValue({
-      sessionClaims: { publicMetadata: {} },
+  it("defaults to free when the user has no plan field", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: {},
     } as never);
 
     expect(await getUserPlan()).toBe("free");
   });
 
   it("defaults to free for an unrecognized plan value", async () => {
-    vi.mocked(auth).mockResolvedValue({
-      sessionClaims: { publicMetadata: { plan: "enterprise" } },
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { plan: "enterprise" },
     } as never);
 
     expect(await getUserPlan()).toBe("free");
   });
 
   it("returns standard when set", async () => {
-    vi.mocked(auth).mockResolvedValue({
-      sessionClaims: { publicMetadata: { plan: "standard" } },
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { plan: "standard" },
     } as never);
 
     expect(await getUserPlan()).toBe("standard");
   });
 
   it("returns pro when set", async () => {
-    vi.mocked(auth).mockResolvedValue({
-      sessionClaims: { publicMetadata: { plan: "pro" } },
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { plan: "pro" },
     } as never);
 
     expect(await getUserPlan()).toBe("pro");

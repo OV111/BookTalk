@@ -9,14 +9,17 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed:library": "node --env-file=.env.local scripts/seed-library.mjs"
+    "seed:library": "node --env-file=.env.local scripts/seed-library.mjs",
+    "seed:books": "node --env-file=.env.local scripts/seed-books/seed-books.mjs",
+    "set:trending": "node --env-file=.env.local scripts/set-trending/set-trending.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
-    "@clerk/nextjs": "^7.5.20",
+    "@better-auth/infra": "^0.3.7",
     "@huggingface/inference": "^4.13.23",
     "@vapi-ai/web": "^2.6.1",
     "@vercel/blob": "2.3.0",
+    "better-auth": "^1.6.25",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "ldrs": "^1.1.9",

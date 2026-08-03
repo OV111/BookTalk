@@ -1,6 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import Message from "@/database/models/message.model";
 import { connectToDatabase } from "@/database/mongoose";
 import { serializeData } from "@/lib/utils";
@@ -8,7 +9,8 @@ import { IMessageSource } from "@/types/types";
 
 export const getMessagesByBook = async (bookId: string) => {
   try {
-    const { userId } = await auth();
+    const session = await auth.api.getSession({ headers: await headers() });
+    const userId = session?.user?.id;
     if (!userId) return { success: false, error: "Unauthorized", data: [] };
 
     await connectToDatabase();
@@ -30,7 +32,8 @@ export const saveMessage = async (
   sources?: IMessageSource[],
 ) => {
   try {
-    const { userId } = await auth();
+    const session = await auth.api.getSession({ headers: await headers() });
+    const userId = session?.user?.id;
     if (!userId) return { success: false, error: "Unauthorized" };
 
     await connectToDatabase();

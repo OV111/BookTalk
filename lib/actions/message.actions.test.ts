@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@clerk/nextjs/server", () => ({
-  auth: vi.fn(),
+vi.mock("next/headers", () => ({
+  headers: vi.fn().mockResolvedValue(new Headers()),
+}));
+
+vi.mock("@/lib/auth", () => ({
+  auth: { api: { getSession: vi.fn() } },
 }));
 
 vi.mock("@/database/mongoose", () => ({
@@ -12,7 +16,7 @@ vi.mock("@/database/models/message.model", () => ({
   default: { find: vi.fn(), create: vi.fn() },
 }));
 
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 import Message from "@/database/models/message.model";
 import { getMessagesByBook, saveMessage } from "./message.actions";
 
@@ -22,7 +26,7 @@ describe("getMessagesByBook", () => {
   });
 
   it("returns Unauthorized when there is no signed-in user", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: null } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue(null as never);
 
     const result = await getMessagesByBook("book1");
 
@@ -30,7 +34,9 @@ describe("getMessagesByBook", () => {
   });
 
   it("scopes the query to the signed-in user and given book", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     const sort = vi.fn().mockReturnValue({
       lean: () => Promise.resolve([{ role: "user", content: "hi" }]),
     });
@@ -55,7 +61,7 @@ describe("saveMessage", () => {
   });
 
   it("returns Unauthorized when there is no signed-in user", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: null } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue(null as never);
 
     const result = await saveMessage("book1", "user", "hi");
 
@@ -63,7 +69,9 @@ describe("saveMessage", () => {
   });
 
   it("creates a message tagged with the signed-in user's clerkId", async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: "user_123" } as never);
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      user: { id: "user_123" },
+    } as never);
     vi.mocked(Message.create).mockResolvedValue({
       clerkId: "user_123",
       bookId: "book1",

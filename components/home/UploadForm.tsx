@@ -1,7 +1,7 @@
 "use client";
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
+import { useSession } from "@/lib/auth-client";
 import { upload } from "@vercel/blob/client";
 import { Upload, Image as ImageIcon } from "lucide-react";
 import { voices, DEFAULT_VOICE } from "@/lib/constants";
@@ -11,7 +11,8 @@ import { parsePDFFile, splitIntoSegments, dataURItoBlob } from "@/lib/utils";
 import type { CreateBook } from "@/types/types";
 
 const UploadForm: React.FC = () => {
-  const { user } = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const router = useRouter();
 
   const [pdfFile, setPdfFile] = useState<File | null>(null);
